@@ -1,34 +1,29 @@
 "use client";
 
-import dynamic from 'next/dynamic';
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState, useEffect } from "react";
-import { Loader2 } from "lucide-react";
+import React, { useEffect } from "react";
 import { useLoading } from "../_context/LoadingContext";
 import { TbLoader3 } from "react-icons/tb";
 
-const Spline = dynamic(() => import('@splinetool/react-spline'), {
-  ssr: false,
-  loading: () => (
-    <div className="flex items-center justify-center w-full h-full  animate-pulse">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2 className="w-8 h-8 text-purple-500 animate-spin opacity-50" />
-      </div>
-    </div>
-  ),
-});
+
 
 function Hero() {
-  const [showSpline, setShowSpline] = useState(false);
   const { loading, triggerLoading } = useLoading();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowSpline(true);
-    }, 1500);
+    // Dynamically load the spline-viewer script
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = 'https://unpkg.com/@splinetool/viewer@1.9.1/build/spline-viewer.js';
+    document.body.appendChild(script);
 
-    return () => clearTimeout(timer);
+    return () => {
+      // Cleanup script on unmount
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
   }, []);
 
   return (
@@ -111,34 +106,24 @@ function Hero() {
             </div>
           </div>
 
-          <div className="hidden md:block relative h-full right-[-10%]">
-            <div className="absolute inset-0 mb-24 w-[100%]">
-              {showSpline ? (
-                <Spline
-                  className="w-[200%] h-full"
-                  scene="https://prod.spline.design/LGgFPaL4fW0ihRLG/scene.splinecode"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <Loader2 className="w-8 h-8 text-purple-500 animate-spin opacity-50" />
-                </div>
-              )}
+          <div className="hidden md:block relative h-full ">
+            <div className="absolute inset-0 mb-24 w-[120%] flex items-center justify-center">
+              <div className="relative w-full h-full">
+                <spline-viewer
+                  url="https://prod.spline.design/LGgFPaL4fW0ihRLG/scene.splinecode"
+                  class="w-full h-full"
+                ></spline-viewer>
+              </div>
             </div>
           </div>
 
-          {/* Mobile Spline */}
+          {/* Mobile animated visual */}
           <div className="md:hidden w-full flex justify-center overflow-visible ">
-            <div className="relative w-full h-[450px] sm:h-[500px] flex justify-center scale-100">
-              {showSpline ? (
-                <Spline
-                  className="w-full h-full"
-                  scene="https://prod.spline.design/LGgFPaL4fW0ihRLG/scene.splinecode"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <Loader2 className="w-6 h-6 text-purple-500 animate-spin opacity-30" />
-                </div>
-              )}
+            <div className="relative w-full h-[500px] sm:h-[600px] flex justify-center">
+              <spline-viewer
+                url="https://prod.spline.design/LGgFPaL4fW0ihRLG/scene.splinecode"
+                class="w-full h-full"
+              ></spline-viewer>
             </div>
           </div>
         </div>

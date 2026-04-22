@@ -1,7 +1,7 @@
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Suspense } from "react";
-import TopLoadingBar from "./_components/LoadingBar";
+import NextTopLoader from 'nextjs-toploader';
 import { LoadingProvider } from "./_context/LoadingContext";
 import { Toaster } from "sonner";
 import ClerkErrorOverlay from "./_components/ClerkErrorOverlay";
@@ -32,9 +32,17 @@ export default function RootLayout({ children }) {
               position: 'relative',
               minHeight: '100vh'
             }}>
-              <Suspense fallback={null}>
-                <TopLoadingBar />
-              </Suspense>
+              <NextTopLoader 
+                color="linear-gradient(to right, #a855f7, #14b8a6, #ec4899)" 
+                initialPosition={0.08}
+                crawlSpeed={200}
+                height={4}
+                crawl={true}
+                showSpinner={false}
+                easing="ease"
+                speed={200}
+                shadow="0 0 15px rgba(245, 28, 137, 1), 0 0 5px rgba(120, 14, 219, 1)"
+              />
               <ClickLock />
               <ClerkErrorOverlay />
               {children}

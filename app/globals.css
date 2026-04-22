@@ -15,78 +15,10 @@
   font-style: normal;
 }
 
-.font-lobster {
-  font-family: 'Lobster', cursive !important;
-}
-
-.font-alata {
-  font-family: 'Alata', sans-serif !important;
-}
-
-:root {
-  --font-alata: 'Alata', sans-serif;
-}
-
-html,
-body {
-  font-family: var(--font-alata), sans-serif !important;
-}
-
-@custom-variant dark (&:is(.dark *));
-
-/* Prevent Radix UI / shadcn Select from adding extra padding and shifting the layout */
-:root {
-  --removed-body-scroll-bar-size: 0px !important;
-}
-
-html {
-  overflow-x: hidden !important;
-  /* Use a more standard way to prevent layout jump */
-  margin-right: 0px !important;
-  padding-right: 0px !important;
-}
-
-body {
-  margin: 0 !important;
-  padding: 0 !important;
-  overflow-x: hidden !important;
-  width: 100% !important;
-  position: relative !important;
-}
-
-/* Specifically target the Radix UI scroll lock state to prevent padding-right */
-body[data-scroll-locked],
-body[style*="overflow: hidden"],
-body[style*="padding-right"] {
-  padding-right: 0px !important;
-  margin-right: 0px !important;
-  overflow: hidden !important;
-}
-
-/* Fix for all fixed/absolute elements shifting when scroll is locked */
-.fixed,
-.absolute,
-[data-fixed],
-.cl-userButtonBox {
-  padding-right: 0px !important;
-  margin-right: 0px !important;
-  right: auto !important;
-  /* Prevent from sticking to the right edge with padding */
-}
-
-
-#__next {
-  height: auto !important;
-  min-height: 100vh;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
-}
-
 @theme inline {
+  --font-lobster: 'Lobster', cursive;
+  --font-alata: 'Alata', sans-serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -159,6 +91,7 @@ body {
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --removed-body-scroll-bar-size: 0px !important;
 }
 
 .dark {
@@ -195,18 +128,42 @@ body {
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@custom-variant dark (&:is(.dark *));
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  width: 100%;
+  position: relative;
+  font-family: var(--font-alata), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-scroll-locked],
+body[style*="overflow: hidden"],
+body[style*="padding-right"] {
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Fix for fixed elements shifting when scroll is locked */
+.fixed,
+.absolute,
+.cl-userButtonBox {
+  padding-right: 0 !important;
+  margin-right: 0 !important;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-
-  body {
-    @apply bg-background text-foreground;
-  }
 }
 
-/* Custom Liquid Loading Bar */
-@keyframes liquid-flow {
+/* Loading Bar Style */
+@keyframes fluid-flow {
   0% {
     background-position: 0% 50%;
   }
@@ -220,28 +177,34 @@ body {
   }
 }
 
-.liquid-gradient {
-  background: linear-gradient(90deg, #ff69b4, #29e4ba, #0000ff, #800080, #ff69b4) !important;
-  background-size: 200% 100% !important;
-  animation: liquid-flow 3s linear infinite !important;
+#nprogress .bar {
+  background: linear-gradient(90deg, #14b8a6, #a855f7, #ec4899, #14b8a6) !important;
+  background-size: 300% 100% !important;
+  animation: fluid-flow 2s linear infinite !important;
+  height: 4px !important;
+  box-shadow: 0 0 15px rgba(245, 28, 137, 0.8), 0 0 5px rgba(120, 14, 219, 0.8) !important;
+  z-index: 10001 !important;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px #ec4899, 0 0 5px #ec4899 !important;
 }
 
 /* Custom Toast Styling */
 [data-sonner-toast] [data-title] {
-  background: linear-gradient(to right, #ec4899, #a855f7) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-  background-clip: text !important;
-  font-weight: 700 !important;
-  display: inline-block !important;
+  background: linear-gradient(to right, #ec4899, #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+  display: inline-block;
 }
 
 [data-sonner-toast] [data-description] {
-  color: black !important;
-  opacity: 1 !important;
+  color: black;
+  opacity: 1;
 }
 
-/* Global Skeleton Loader Style */
 .skeleton-loader {
   @apply animate-pulse bg-linear-to-r/hsl from-indigo-500/20 to-teal-400/20;
 }

@@ -1,16 +1,23 @@
 "use client";
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import NProgress from 'nprogress';
+import 'nprogress/nprogress.css';
 
 const LoadingContext = createContext();
 
 export const LoadingProvider = ({ children }) => {
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (loading) {
+      NProgress.start();
+    } else {
+      NProgress.done();
+    }
+  }, [loading]);
+
   const triggerLoading = () => {
     setLoading(true);
-    // Fallback only — the bar completes via pathname change in LoadingBar.jsx
-    // This long timeout prevents a stuck bar if navigation somehow fails
-    setTimeout(() => setLoading(false), 15000); 
   };
 
   const stopLoading = () => {
