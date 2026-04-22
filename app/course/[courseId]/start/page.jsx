@@ -24,13 +24,15 @@ function CourseStart({ params }) {
   const [chapterContent, setChapterContent] = useState([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [canDownloadCertificate, setCanDownloadCertificate] = useState(false);
-  const[nameOfChapter,setNameOfChapter]=useState()
-  const[noOfChapter,setNoOfChapter]=useState()
+  const [nameOfChapter, setNameOfChapter] = useState()
+  const [noOfChapter, setNoOfChapter] = useState()
   const contentRef = useRef(null);
 
   useEffect(() => {
     GetCourse();
   }, []);
+
+  const [generatedChapterIds, setGeneratedChapterIds] = useState(new Set());
 
   const GetCourse = async () => {
     const result = await db
@@ -40,16 +42,25 @@ function CourseStart({ params }) {
     setCourseList(result[0]);
   };
 
+  // Pre-fetch all generated chapter IDs for this course
+  const GetGeneratedChapterIds = async (cId) => {
+    const result = await db
+      .select({ chapterId: ChapterListSchema.chapterId })
+      .from(ChapterListSchema)
+      .where(eq(ChapterListSchema.courseId, cId));
+    setGeneratedChapterIds(new Set(result.map(r => r.chapterId)));
+  };
+
   // Check access using user data, ownership, and membership records
   useEffect(() => {
     if (user?.primaryEmailAddress?.emailAddress && courseList?.courseId) {
       const checkAccess = async () => {
         const userEmail = user.primaryEmailAddress.emailAddress;
-        
+
         // Fetch raw account type
         const res = await db.select().from(UserSchema).where(eq(UserSchema.emailAddress, userEmail));
         let baseAccountType = (res.length > 0) ? (res[0].accountType || 'free') : 'free';
-        
+
         // Ownership and membership checks
         const isOwner = courseList?.createdBy === userEmail;
         const { CourseMembers } = require('../../../../configs/schema');
@@ -61,7 +72,7 @@ function CourseStart({ params }) {
         );
         const isMember = mRes.length > 0;
         const isFreeCourse = (courseList?.price || 0) === 0;
-        
+
         // REFINED LOGIC: 
         // 1. If user is owner: Locked for Free tier, Unlocked for Basic/Business
         // 2. If user is member (not owner): Unlocked (since they either paid or it's a free public course)
@@ -71,12 +82,12 @@ function CourseStart({ params }) {
         } else {
           canDownloadCertificate = isMember || isFreeCourse;
         }
-        
+
         // Always pass the actual database account type and certificate access flag to components via context
         setAccountType(baseAccountType);
         setCanDownloadCertificate(canDownloadCertificate);
       };
-      
+
       checkAccess();
     }
   }, [user, courseList]);
@@ -84,7 +95,9 @@ function CourseStart({ params }) {
   // NEW: When courseList changes, select and load the first chapter
   useEffect(() => {
     const chapters = courseList?.courseOutput?.course?.chapters;
-    if (Array.isArray(chapters) && chapters.length > 0) {
+    if (Array.isArray(chapters) && chapters.length > 0 && courseList?.courseId) {
+      // Pre-fetch all generated chapters from DB
+      GetGeneratedChapterIds(courseList.courseId);
       setSelectedChapter(chapters[0]);
       GetSelectedChapter(0);
       // Use professional name for certificates if available, otherwise fall back to regular name
@@ -116,7 +129,7 @@ function CourseStart({ params }) {
   useEffect(() => {
     if (contentRef.current) {
       contentRef.current.scrollTop = 0;
-     
+
     }
   }, [selectedChapter]);
 
@@ -137,26 +150,31 @@ function CourseStart({ params }) {
               {courseList?.courseOutput?.course?.name}
             </h2>
             <div className="shadow-2xl mt-6 px-2"
-            
+
             >
               {Array.isArray(courseList?.courseOutput?.course?.chapters) && courseList.courseOutput.course.chapters.length > 0 ? (
-                courseList.courseOutput.course.chapters.map((chapter, index) => (
-                  <div
-                    key={index}
-                    className={` cursor-pointer   hover:bg-purple-200 hover:text-primary rounded-md ${selectedChapter?.name === chapter?.name && 'bg-purple-200 text-primary border border-primary'}`}
-                    onClick={async () => { triggerLoading(); setSelectedChapter(chapter); await GetSelectedChapter(index); stopLoading(); setIsSidebarOpen(false); }}
-                  >
-                    <CardOfChapter chapter={chapter} index={index} />
-                  </div>
-                ))
+                courseList.courseOutput.course.chapters
+                  .filter((_, index) => generatedChapterIds.size === 0 || generatedChapterIds.has(index))
+                  .map((chapter, filteredIndex, arr) => {
+                    const originalIndex = courseList.courseOutput.course.chapters.indexOf(chapter);
+                    return (
+                      <div
+                        key={originalIndex}
+                        className={` cursor-pointer   hover:bg-purple-200 hover:text-primary rounded-md ${selectedChapter?.name === chapter?.name && 'bg-purple-200 text-primary border border-primary'}`}
+                        onClick={async () => { triggerLoading(); setSelectedChapter(chapter); await GetSelectedChapter(originalIndex); stopLoading(); setIsSidebarOpen(false); }}
+                      >
+                        <CardOfChapter chapter={chapter} index={originalIndex} />
+                      </div>
+                    );
+                  })
               ) : (
                 <p className="mt-5 font-semibold text-lg">Loading Chapters<span className="inline-flex ml-1">
-                <span className="animate-[dot1_1.5s_infinite] text-gray-200 text-2xl">.</span>
-                <span className="animate-[dot2_1.5s_infinite] text-gray-400 text-2xl">.</span>
-                <span className="animate-[dot3_1.5s_infinite] text-gray-600 text-2xl">.</span>
-                <span className="animate-[dot4_1.5s_infinite] text-black text-2xl">.</span>
-              </span>
-      <style jsx>{`
+                  <span className="animate-[dot1_1.5s_infinite] text-gray-200 text-2xl">.</span>
+                  <span className="animate-[dot2_1.5s_infinite] text-gray-400 text-2xl">.</span>
+                  <span className="animate-[dot3_1.5s_infinite] text-gray-600 text-2xl">.</span>
+                  <span className="animate-[dot4_1.5s_infinite] text-black text-2xl">.</span>
+                </span>
+                  <style jsx>{`
         @keyframes dot1 {
           0%, 20% { opacity: 0; }
           30%, 100% { opacity: 1; }
@@ -177,11 +195,11 @@ function CourseStart({ params }) {
               )}
             </div>
           </div>
-       
-<div className="mt-5 pb-32 mb-10 px-2 flex flex-col items-center space-y-6">
-        <CertificateMob nameOfChapter={nameOfChapter} noOfChapter={noOfChapter}/>
-        <PublishCourse courseId={courseIdState}/>
-</div>
+
+          <div className="mt-5 pb-32 mb-10 px-2 flex flex-col items-center space-y-6">
+            <CertificateMob nameOfChapter={nameOfChapter} noOfChapter={noOfChapter} />
+            <PublishCourse courseId={courseIdState} />
+          </div>
         </div>
 
         {/* Sidebar for Desktop */}
@@ -194,39 +212,44 @@ function CourseStart({ params }) {
              from-teal-500 via-purple-500 to-pink-500 text-transparent bg-clip-text text-center">
               {courseList?.courseOutput?.course?.name}
             </h2>
-       
+
             <div className="rounded-xl overflow-hidden mt-4"
-            
+
             >
               {Array.isArray(courseList?.courseOutput?.course?.chapters) && courseList.courseOutput.course.chapters.length > 0 ? (
-                courseList.courseOutput.course.chapters.map((chapter, index) => (
-                  <div
-                    key={index}
-                    className={`cursor-pointer rounded-xl mt-1 hover:bg-purple-200 hover:text-primary px-2 py-1 transition-all ${selectedChapter?.name === chapter?.name && 'bg-purple-100 text-primary'}`}
-                    onClick={async () => { triggerLoading(); setSelectedChapter(chapter); await GetSelectedChapter(index); stopLoading(); }}
-                  >
-                    <div className={`p-1 rounded-lg ${selectedChapter?.name === chapter?.name ? 'border-2 border-primary shadow-sm' : ''}`}>
-                      <CardOfChapter chapter={chapter} index={index} />
-                    </div>
-                  </div>
-                ))
+                courseList.courseOutput.course.chapters
+                  .filter((_, index) => generatedChapterIds.size === 0 || generatedChapterIds.has(index))
+                  .map((chapter) => {
+                    const originalIndex = courseList.courseOutput.course.chapters.indexOf(chapter);
+                    return (
+                      <div
+                        key={originalIndex}
+                        className={`cursor-pointer rounded-xl mt-1 hover:bg-purple-200 hover:text-primary px-2 py-1 transition-all ${selectedChapter?.name === chapter?.name && 'bg-purple-100 text-primary'}`}
+                        onClick={async () => { triggerLoading(); setSelectedChapter(chapter); await GetSelectedChapter(originalIndex); stopLoading(); }}
+                      >
+                        <div className={`p-1 rounded-lg ${selectedChapter?.name === chapter?.name ? 'border-2 border-primary shadow-sm' : ''}`}>
+                          <CardOfChapter chapter={chapter} index={originalIndex} />
+                        </div>
+                      </div>
+                    );
+                  })
               ) : (
                 <div className="p-5 text-center font-semibold text-xl">Loading Chapters<span className="inline-flex ml-1">
-                <span className="animate-[dot1_1.5s_infinite] text-gray-200 text-5xl">.</span>
-                <span className="animate-[dot2_1.5s_infinite] text-gray-400 text-5xl">.</span>
-                <span className="animate-[dot3_1.5s_infinite] text-gray-600 text-5xl">.</span>
-                <span className="animate-[dot4_1.5s_infinite] text-black text-5xl">.</span>
-              </span></div>
+                  <span className="animate-[dot1_1.5s_infinite] text-gray-200 text-5xl">.</span>
+                  <span className="animate-[dot2_1.5s_infinite] text-gray-400 text-5xl">.</span>
+                  <span className="animate-[dot3_1.5s_infinite] text-gray-600 text-5xl">.</span>
+                  <span className="animate-[dot4_1.5s_infinite] text-black text-5xl">.</span>
+                </span></div>
               )}
             </div>
           </div>
-      
+
           <div className="px-4 py-8 mb-10 space-y-6">
             <div className="transform hover:scale-[1.02] transition-all">
-              <Certificate nameOfChapter={nameOfChapter} noOfChapter={noOfChapter}/>
+              <Certificate nameOfChapter={nameOfChapter} noOfChapter={noOfChapter} />
             </div>
             <div className="flex justify-center">
-              <PublishCourse courseId={courseIdState}/>
+              <PublishCourse courseId={courseIdState} />
             </div>
           </div>
         </div>
@@ -237,13 +260,13 @@ function CourseStart({ params }) {
           className="flex-1 overflow-y-auto md:ml-[20%] px-4 mb-16 pb-32 md:pb-8 md:px-5 overflow-x-hidden"
           style={{ height: `100vh` }}
         >
-          <ChapterContent 
-            chapter={selectedChapter} 
-            content={chapterContent} 
+          <ChapterContent
+            chapter={selectedChapter}
+            content={chapterContent}
             includeVideo={courseList?.includeVideo}
           />
         </main>
-     
+
       </div>
     </UserPointsContext.Provider>
   );

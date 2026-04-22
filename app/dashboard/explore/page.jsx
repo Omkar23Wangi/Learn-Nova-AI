@@ -12,20 +12,20 @@ import { useUser } from "@clerk/nextjs";
 import { CourseMembers } from "../../../configs/schema";
 
 function page() {
-  const[courseList,setCourseList]=useState([])
-  const[userMemberships, setUserMemberships] = useState([]);
-  const[pageIndex,setPageIndex]=useState(0)
-  const[searchQuery, setSearchQuery] = useState("");
-  const[sortBy, setSortBy] = useState("date");
+  const [courseList, setCourseList] = useState([])
+  const [userMemberships, setUserMemberships] = useState([]);
+  const [pageIndex, setPageIndex] = useState(0)
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("date");
   const { user } = useUser();
   const { stopLoading } = useLoading();
 
-  useEffect(()=>{
+  useEffect(() => {
     if (user) {
       GetCourse();
       GetUserMemberships();
     }
-  },[pageIndex, user])
+  }, [pageIndex, user])
 
   const GetUserMemberships = async () => {
     try {
@@ -33,11 +33,11 @@ function page() {
       if (!email) return;
 
       const result = await db.select().from(CourseMembers).where(eq(CourseMembers.userEmail, email));
-      
+
       // Filter out memberships older than 30 days
       const oneMonthAgo = new Date();
       oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
-      
+
       const validMemberships = result.filter(m => new Date(m.createdAt) > oneMonthAgo);
       setUserMemberships(validMemberships.map(m => m.courseId));
     } catch (error) {
@@ -47,10 +47,10 @@ function page() {
 
   const GetCourse = async () => {
     try {
-        const result=await db.select().from(CourseListSchema).where(eq(CourseListSchema.Globalpublish,true));
-        setCourseList(result);
+      const result = await db.select().from(CourseListSchema).where(eq(CourseListSchema.Globalpublish, true));
+      setCourseList(result);
     } finally {
-        stopLoading();
+      stopLoading();
     }
   };
 
@@ -89,14 +89,14 @@ function page() {
           </h2>
           <p className="text-gray-500 font-medium mt-1">Discover amazing courses built with AI by our community</p>
         </div>
-        
+
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
           {/* Search Bar */}
           <div className="relative w-full sm:w-72 lg:w-96 group">
             <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors text-lg" />
-            <input 
-              type="text" 
-              placeholder="Search courses..." 
+            <input
+              type="text"
+              placeholder="Search courses..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-4 py-3 bg-gray-50/50 border border-transparent rounded-full focus:bg-white focus:ring-4 focus:ring-primary/5 focus:border-primary/20 transition-all outline-none shadow-sm text-sm font-medium placeholder:text-gray-400"
@@ -106,7 +106,7 @@ function page() {
           {/* Sort Dropdown */}
           <div className="relative w-full sm:w-auto group">
             <MdOutlineSort className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors pointer-events-none text-lg" />
-            <select 
+            <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               className="w-full sm:w-48 pl-12 pr-10 py-3 bg-gray-50/50 border border-transparent rounded-full focus:bg-white focus:ring-4 focus:ring-primary/5 focus:border-primary/20 transition-all outline-none shadow-sm text-sm appearance-none cursor-pointer font-semibold text-gray-700"
@@ -116,19 +116,19 @@ function page() {
               <option value="paid">💎 Premium</option>
               <option value="purchased">✅ Purchased</option>
             </select>
-           
+
           </div>
         </div>
       </div>
 
       {courseList.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mt-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mt-4 items-stretch">
           {filteredAndSortedList?.map((course, index) => (
-            <div key={course.id || index} className="hover:scale-105 transition-transform duration-300">
-              <CourseCard 
-                course={course} 
-                displayUser={true} 
-                isPurchased={userMemberships.includes(course?.courseId)} 
+            <div key={course.id || index} className="h-full hover:scale-105 transition-transform duration-300">
+              <CourseCard
+                course={course}
+                displayUser={true}
+                isPurchased={userMemberships.includes(course?.courseId)}
               />
             </div>
           ))}
@@ -149,7 +149,7 @@ function page() {
           ))}
         </div>
       )}
-      
+
     </div>
   );
 }

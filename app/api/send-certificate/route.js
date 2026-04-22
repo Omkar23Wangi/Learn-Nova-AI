@@ -27,10 +27,6 @@ export async function POST(request) {
     }
 
     // Check if environment variables are set
-    console.log('Email config:', {
-      email: process.env.NEXT_PUBLIC_NODEMAILER_EMAIL ? 'SET' : 'NOT SET',
-      pass: process.env.NODEMAILER_PASS ? 'SET' : 'NOT SET'
-    });
 
     if (!process.env.NEXT_PUBLIC_NODEMAILER_EMAIL || !process.env.NODEMAILER_PASS) {
 

@@ -117,12 +117,26 @@ Generate comprehensive, educational content suitable for students.`;
         
         // Only fetch video if user opted in
         if (course?.includeVideo === 'Yes') {
+          // Refined query - Put chapter name first, include lecture/tutorial keywords, exclude shorts
+          const searchQuery = `${chapter.name} | ${course?.courseName} ${course?.category} lecture tutorial -shorts`;
+          
+          // Try to find medium length videos first (tutorial/lecture length)
+          let videoResponse = await Service.getVideos(searchQuery, courseLanguage, 'medium');
+          
+          // Fallback: If no medium videos found, relax duration constraint but keep -shorts filter
+          if (!videoResponse || videoResponse.length === 0) {
+            videoResponse = await Service.getVideos(searchQuery, courseLanguage, 'any');
+          }
 
-          const videoResponse = await Service.getVideos(
-            `${course?.category} ${course?.courseName} ${chapter.name} tutorial`,
-            courseLanguage
-          );
-          videoId = videoResponse[0]?.id?.videoId || "";
+          if (videoResponse && videoResponse.length > 0) {
+            // Selection logic: Look for a video with the chapter name in the title for maximum relevance
+            const chapterTitlePart = chapter.name.toLowerCase();
+            const bestVideo = videoResponse.find(v => 
+              v.snippet.title.toLowerCase().includes(chapterTitlePart)
+            ) || videoResponse[0];
+            
+            videoId = bestVideo?.id?.videoId || "";
+          }
         }
 
         const result = await GenerateChapterContent_AI(prompt);
@@ -165,7 +179,7 @@ Generate comprehensive, educational content suitable for students.`;
             explanation: "Content is being processed. Please try regenerating this chapter.",
             code: ""
           }];
-          console.warn("Using fallback content for chapter", index);
+          // Using fallback content for chapter
         }
 
         await db.insert(ChapterListSchema).values({
@@ -252,11 +266,21 @@ Generate comprehensive, educational content suitable for students.`;
           
           let videoId = "";
           if (course?.includeVideo === 'Yes') {
-            const videoResponse = await Service.getVideos(
-              `${course?.category} ${course?.courseName} ${chapters[index]?.name} tutorial`,
-              courseLanguage
-            );
-            videoId = videoResponse[0]?.id?.videoId || "";
+            const searchQuery = `${chapters[index]?.name} | ${course?.courseName} ${course?.category} lecture tutorial -shorts`;
+            let videoResponse = await Service.getVideos(searchQuery, courseLanguage, 'medium');
+            
+            if (!videoResponse || videoResponse.length === 0) {
+              videoResponse = await Service.getVideos(searchQuery, courseLanguage, 'any');
+            }
+
+            if (videoResponse && videoResponse.length > 0) {
+              const chapterTitlePart = (chapters[index]?.name || "").toLowerCase();
+              const bestVideo = videoResponse.find(v => 
+                v.snippet.title.toLowerCase().includes(chapterTitlePart)
+              ) || videoResponse[0];
+              
+              videoId = bestVideo?.id?.videoId || "";
+            }
           }
           
           await db.insert(ChapterListSchema).values({
@@ -436,7 +460,7 @@ function parseChapterContentJSON(response) {
 
     // 4. Manual extraction of objects if parsing fails
     if (!parsed || !Array.isArray(parsed)) {
-      console.warn("Array parse failed, extracting objects manually...");
+      // Array parse failed, extracting objects manually...
       const items = [];
       const objectMatches = cleaned.matchAll(/\{[^}]*"title"[^}]*"explanation"[^}]*\}/g);
       for (const m of objectMatches) {

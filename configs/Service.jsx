@@ -2,7 +2,7 @@ import axios from "axios";
 
 const youtube_url = 'https://www.googleapis.com/youtube/v3/search';
 
-const getVideos = async (query, language = 'en') => {
+const getVideos = async (query, language = 'en', duration = 'medium') => {
   const languageToRegion = {
     'hi': 'IN',
     'mr': 'IN',
@@ -24,8 +24,10 @@ const getVideos = async (query, language = 'en') => {
   const params = {
     part: 'snippet',
     q: query,
-    maxResults: 1,
+    maxResults: 5,
     type: 'video',
+    videoDuration: duration,
+    videoEmbeddable: 'true',
     relevanceLanguage: language,
     regionCode: regionCode,
     key: process.env.NEXT_PUBLIC_YOUTUBE_KEY,
@@ -35,7 +37,6 @@ const getVideos = async (query, language = 'en') => {
     const resp = await axios.get(youtube_url, { params });
     return resp.data.items;
   } catch (error) {
-    console.error('Error fetching videos:', error);
     return [];
   }
 };

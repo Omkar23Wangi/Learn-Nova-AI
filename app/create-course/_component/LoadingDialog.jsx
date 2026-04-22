@@ -19,9 +19,9 @@ function LoadingDialog({ loadingBox, progress = 10 }) {
   const displayProgress = Math.max(10, progress);
 
   const content = (
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 w-full backdrop-blur-sm ">
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-2 w-full backdrop-blur-sm ">
       {/* Full screen backdrop blur: white/90 backdrop-blur-3xl to hide background */}
-      <div className="fixed inset-0 bg-white/90 backdrop-blur-3xl transition-opacity duration-500 pointer-events-none"></div>
+      <div className="fixed inset-0  transition-opacity duration-500 pointer-events-none"></div>
 
       {/* Professional Centered White Card */}
       <div className="relative z-[10001] bg-white dark:bg-slate-950 w-full max-w-[380px] rounded-3xl shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-gray-100/50 overflow-hidden animate-in zoom-in-95 duration-300">
@@ -43,22 +43,7 @@ function LoadingDialog({ loadingBox, progress = 10 }) {
               />
             </div>
             
-            {/* Circular Progress Overlay */}
-            <div className="absolute -inset-2">
-              <CircularProgress 
-                variant="determinate" 
-                value={displayProgress}
-                size="100%"
-                thickness={2.5}
-                sx={{
-                  '& .MuiCircularProgress-circle': {
-                    stroke: 'url(#progressGradient)',
-                    strokeLinecap: 'round',
-                    transition: 'stroke-dashoffset 0.8s ease-in-out',
-                  },
-                }}
-              />
-            </div>
+              
           </div>
 
           {/* Text Content */}

@@ -33,9 +33,9 @@ function Hero() {
 
   return (
     <>
-      <div className="relative w-full min-h-screen md:h-screen overflow-hidden pb-10 md:pb-0">
+      <div className="relative w-full h-screen md:h-screen overflow-hidden">
         <header className="top-0 bg-transparent pt-4 md:pt-10">
-          <div className="flex justify-between items-center px-4 md:px-12">
+          <div className="flex justify-between items-center px-4 md:px-12 ">
             <Link href={"/"}>
               <div className="flex items-center">
                 <Image
@@ -78,7 +78,7 @@ function Hero() {
           ml-[60%] shadow-[0_0_700px_60px_#974bc8] md:shadow-[0_0_900px_80px_#974bc8] -z-10 -rotate-[50deg]"
         ></div>
 
-        <div className="relative z-10 h-full grid grid-cols-1 md:grid-cols-2 items-center px-6 md:px-12 lg:px-20 mt-2 md:mt-0">
+        <div className="relative z-10 h-full  grid grid-cols-1 md:grid-cols-2 items-center px-6 md:px-12 lg:px-20 mt-5 md:mt-0">
           <div className="md:pr-8 text-center mt-8 md:mt-0 md:text-left">
             <h1 className="text-5xl sm:text-5xl md:text-6xl font-bold text-primary">
               LearNova AI
@@ -127,8 +127,8 @@ function Hero() {
           </div>
 
           {/* Mobile Spline */}
-          <div className="md:hidden w-full flex justify-center overflow-visible mt-2">
-            <div className="relative w-full h-[450px] sm:h-[500px] flex justify-center scale-110">
+          <div className="md:hidden w-full flex justify-center overflow-visible ">
+            <div className="relative w-full h-[450px] sm:h-[500px] flex justify-center scale-100">
               {showSpline ? (
                 <Spline
                   className="w-full h-full"
