@@ -23,6 +23,11 @@
 # misc
 .DS_Store
 *.pem
+desktop.ini
+thumbs.db
+.gemini/
+*.log
+tmp/
 
 # debug
 npm-debug.log*
@@ -35,6 +40,10 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# editors
+.vscode/
+.idea/
 
 # typescript
 *.tsbuildinfo
