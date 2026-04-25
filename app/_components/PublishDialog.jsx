@@ -3,14 +3,14 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RxRocket } from "react-icons/rx";
 
-function PublishDialog({ 
-  open, 
-  onClose, 
-  onConfirm, 
-  selectedPrice, 
-  setSelectedPrice, 
-  pointOptions, 
-  chapterCount 
+function PublishDialog({
+  open,
+  onClose,
+  onConfirm,
+  selectedPrice,
+  setSelectedPrice,
+  pointOptions,
+  chapterCount
 }) {
   const [mounted, setMounted] = useState(false);
 
@@ -21,21 +21,21 @@ function PublishDialog({
   if (!open || !mounted) return null;
 
   const content = (
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-1  backdrop-blur-sm w-full shadow-xl">
-      <div 
-        className="fixed inset-0 bg-white/90 backdrop-blur-3xl transition-opacity duration-500 pointer-events-auto cursor-default"
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-2  backdrop-blur-sm overflow-y-auto">
+      <div
+        className="fixed inset-0 bg-black/5 transition-opacity duration-500 pointer-events-auto cursor-default"
         onClick={onClose}
       ></div>
 
-      <div className="relative z-[10001] bg-white dark:bg-slate-950 w-full max-w-[420px] rounded-3xl shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-gray-100/50 overflow-hidden animate-in zoom-in-95 duration-300">
-        
+      <div className="relative z-[10001] bg-white dark:bg-slate-950 w-[92%] sm:w-full max-w-[420px] rounded-3xl shadow-[0_30px_60px_rgba(0,0,0,0.2)] border border-gray-100/50 overflow-hidden animate-in zoom-in-95 duration-300">
+
         <div className="h-2 w-full bg-gradient-to-r from-violet-600 via-pink-500 to-violet-600"></div>
-        
+
         <div className="p-8 sm:p-10 flex flex-col items-center">
           <div className="relative mb-6">
             <div className="absolute inset-0 bg-violet-500/20 rounded-full blur-2xl animate-pulse"></div>
             <div className="relative bg-violet-50 dark:bg-slate-900 p-6 rounded-full border border-violet-100 dark:border-violet-800 shadow-inner">
-               <RxRocket className="w-10 h-10 text-violet-600" />
+              <RxRocket className="w-10 h-10 text-violet-600" />
             </div>
           </div>
 
@@ -55,9 +55,9 @@ function PublishDialog({
                 {selectedPrice === 0 ? "FREE" : `${selectedPrice} POINTS`}
               </span>
             </div>
-            
+
             <div className="relative group">
-              <select 
+              <select
                 className="w-full appearance-none bg-gray-50 dark:bg-slate-900 border-2 border-gray-100 dark:border-gray-800 rounded-2xl p-4 pr-12 text-gray-800 dark:text-gray-100 font-bold outline-none focus:border-violet-500/50 transition-all cursor-pointer shadow-sm group-hover:border-gray-200"
                 value={selectedPrice}
                 onChange={(e) => setSelectedPrice(Number(e.target.value))}
@@ -69,7 +69,7 @@ function PublishDialog({
                 ))}
               </select>
               <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 group-hover:text-violet-500 transition-colors">
-               
+
               </div>
             </div>
             <p className="text-[10px] text-gray-400 text-center font-medium">
@@ -78,14 +78,14 @@ function PublishDialog({
           </div>
 
           <div className="w-full flex flex-col gap-3">
-            <button 
-              onClick={onConfirm} 
+            <button
+              onClick={onConfirm}
               className="w-full py-4.5 bg-gradient-to-r from-violet-600 to-pink-600 text-white rounded-2xl font-black text-sm uppercase tracking-wider shadow-[0_8px_20px_rgba(139,92,246,0.3)] hover:shadow-[0_12px_25px_rgba(139,92,246,0.4)] hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
             >
               Publish to Explore
             </button>
-            <button 
-              onClick={onClose} 
+            <button
+              onClick={onClose}
               className="w-full py-3 bg-transparent text-gray-400 hover:text-gray-600 font-bold text-xs uppercase tracking-widest transition-all cursor-pointer"
             >
               Maybe Later
