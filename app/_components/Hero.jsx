@@ -28,7 +28,7 @@ function Hero() {
 
   return (
     <>
-      <div className="relative w-full h-screen md:h-screen overflow-hidden">
+      <div className="relative w-full h-screen md:h-screen overflow-hidden ">
         <header className="top-0 bg-transparent pt-4 md:pt-10">
           <div className="flex justify-between items-center px-4 md:px-12 ">
             <Link href={"/"}>
